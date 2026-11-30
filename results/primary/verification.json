@@ -1,0 +1,19 @@
+{
+  "independently_reconciled_trades": 17,
+  "fresh_raw_zip_files_compared": 6,
+  "raw_price_and_lot_checks": 24,
+  "sampled_expiries": [
+    "2025-01-30",
+    "2025-09-30",
+    "2026-11-23"
+  ],
+  "verified": [
+    "source SHA-256",
+    "raw contract prices and lot size",
+    "entry DTE and signal lag",
+    "payoff bounds",
+    "gross and net P&L",
+    "cash/equity",
+    "single-position constraint"
+  ]
+}

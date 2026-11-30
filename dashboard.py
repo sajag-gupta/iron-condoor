@@ -13,6 +13,8 @@ from condor.engine import Market, run
 
 ROOT = Path(__file__).resolve().parent
 PUBLISHED = ROOT / "results" / "primary"
+METADATA = PUBLISHED / "run.json"
+PUBLISHED_RUN = json.loads(METADATA.read_text()) if METADATA.exists() else {}
 
 st.set_page_config(page_title="NIFTY Iron Condor Research", page_icon="📈", layout="wide")
 st.title("NIFTY Iron Condor Research")
@@ -39,8 +41,8 @@ with st.sidebar:
     saved = variations(cfg)
     strategy = st.selectbox("Strategy", saved.keys())
     cfg = saved[strategy]
-    start = st.date_input("Start date", pd.Timestamp("2024-12-01"))
-    end = st.date_input("End date", pd.Timestamp("2026-11-30"))
+    start = st.date_input("Start date", pd.Timestamp(PUBLISHED_RUN.get("start", "2024-12-01")))
+    end = st.date_input("End date", pd.Timestamp(PUBLISHED_RUN.get("end", "2026-11-30")))
     capital = st.number_input("Starting capital (₹)", min_value=1000, value=int(cfg.capital), step=10000)
     lots = st.number_input("Lots per position", min_value=1, max_value=30, value=cfg.lots)
     with st.expander("Strategy and fills", expanded=True):
@@ -97,10 +99,8 @@ if custom:
 else:
     def read(name):
         return table(PUBLISHED, name)
-    metadata = PUBLISHED / "run.json"
-    if metadata.exists():
-        description = json.loads(metadata.read_text())
-        st.subheader(f"Published study · {description['start']} to {description['end']}")
+    if PUBLISHED_RUN:
+        st.subheader(f"Published study · {PUBLISHED_RUN['start']} to {PUBLISHED_RUN['end']}")
     detail_path = PUBLISHED / "bootstrap.json"
     details = json.loads(detail_path.read_text()) if detail_path.exists() else {}
 
@@ -151,7 +151,7 @@ with ledger:
     if not trades.empty:
         st.dataframe(trades, hide_index=True)
         index = st.selectbox("Inspect trade", trades.index, format_func=lambda i: f"{i + 1}. {trades.loc[i, 'entry_date']}")
-        st.dataframe(trades.loc[index].rename("Value").to_frame())
+        st.dataframe(trades.loc[index].astype(str).rename("Value").to_frame())
         csv_download("trade_ledger", trades)
     else:
         st.write("No closed trades in this run.")
@@ -175,6 +175,12 @@ with risk:
 
 with quality:
     coverage = read("coverage")
+    status_file = ROOT / "results" / "requested_coverage.json"
+    if not custom and status_file.exists():
+        status = json.loads(status_file.read_text())
+        if status["missing_sessions"]:
+            dates = ", ".join(x["date"] for x in status["missing_sessions"])
+            st.warning(f"Requested window: {status['verified_sessions']}/{status['expected_sessions']} sessions. Missing NSE F&O: {dates}.")
     if not coverage.empty:
         metrics_boxes = st.columns(3)
         metrics_boxes[0].metric("Expected sessions", len(coverage))

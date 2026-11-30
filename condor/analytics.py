@@ -117,17 +117,18 @@ def validation(market, cfg, start, end):
     # Calendar anchored, disjoint six-month validation windows. Each window trains on its preceding 12 months.
     reports = []
     cutoff = start + pd.DateOffset(months=12)
-    while cutoff + pd.DateOffset(months=6) - pd.Timedelta(days=1) <= end:
+    while cutoff + pd.DateOffset(months=6) - pd.Timedelta(days=4) <= end:
         train_start = cutoff - pd.DateOffset(months=12)
         train_end = cutoff - pd.Timedelta(days=1)
-        test_end = cutoff + pd.DateOffset(months=6) - pd.Timedelta(days=1)
+        scheduled_test_end = cutoff + pd.DateOffset(months=6) - pd.Timedelta(days=1)
+        test_end = min(scheduled_test_end, end)
         train = comparison(market, cfg, train_start, train_end)
         test = comparison(market, cfg, cutoff, test_end)
         eligible = {name: stats for name, (_, stats) in train.items() if stats["closed_trades"] >= 6}
         chosen = max(eligible, key=lambda name: eligible[name]["roi"]) if eligible else None
         for name, (_, stats) in test.items():
             reports.append({"train_start": train_start, "train_end": train_end, "test_start": cutoff,
-                            "test_end": test_end, "strategy": name, "selected_on_train": name == chosen,
+                            "test_end": test_end, "test_end_truncated": test_end < scheduled_test_end, "strategy": name, "selected_on_train": name == chosen,
                             "train_roi": train[name][1]["roi"], "test_roi": stats["roi"],
                             "test_net_pnl": stats["net_pnl"], "test_closed_trades": stats["closed_trades"]})
         cutoff += pd.DateOffset(months=6)

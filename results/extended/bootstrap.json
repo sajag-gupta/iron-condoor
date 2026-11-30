@@ -1,0 +1,15 @@
+{
+  "simulations": 25000,
+  "observed_months": 59,
+  "block_months": 3,
+  "p_annual_loss": 0.34084,
+  "p_annual_ge_15pct": 0.06576,
+  "p_annual_ge_20pct": 0.0234,
+  "p_annual_ge_25pct": 0.00744,
+  "annual_roi_p05": -0.07648084639249465,
+  "annual_roi_median": 0.026954690014282856,
+  "annual_roi_p95": 0.16542079887019195,
+  "p_month_end_dd_ge_5pct": 0.44948,
+  "p_month_end_dd_ge_10pct": 0.08728,
+  "month_end_dd_p95": 0.11380403885872636
+}
