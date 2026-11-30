@@ -1,0 +1,31 @@
+{
+  "dataset": "Pavan2pk/nse-options-intraday",
+  "start_requested": "2024-12-01",
+  "end_requested": "2026-11-30",
+  "latest_bar_date_in_any_partition": "2026-07-21",
+  "expected_sessions_after_last_bar_date": 90,
+  "scope": "Overall file date bounds. Does not claim strike-level, minute or spot completeness.",
+  "files": [
+    {
+      "year": 2024,
+      "sha256": "573b6fa788dbe06cbb7f6c4a48ee2fcd259434ad05f70a1cca3e775bb5b9d934",
+      "rows": 14592609,
+      "earliest_date": "2024-10-01",
+      "latest_date": "2024-12-31"
+    },
+    {
+      "year": 2025,
+      "sha256": "33c2525b57ba442cfabeaebfc63ace63d0292e8f69474d5ea1541b75c9546972",
+      "rows": 69687860,
+      "earliest_date": "2025-01-01",
+      "latest_date": "2025-12-31"
+    },
+    {
+      "year": 2026,
+      "sha256": "bae9943b2fa99ee9c1214fb7c695b84f9f661a050a5cd04d9c5c2ffc7bc59f73",
+      "rows": 40177780,
+      "earliest_date": "2026-01-01",
+      "latest_date": "2026-07-21"
+    }
+  ]
+}
